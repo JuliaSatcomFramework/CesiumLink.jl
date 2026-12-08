@@ -1,7 +1,7 @@
 [viewer]
-git-tree-sha1 = "ebfd6ed2fb28372912ca85024bda89da697d9308"
+git-tree-sha1 = "ad9e558256c952c449028ce8eb68ee04b280bd03"
 lazy = true
 
     [[viewer.download]]
-    sha256 = "ad3acf805169933393ade4b6558ab39eb7f40b4831c76098a13b4f159c8b9a8f"
-    url = "https://github.com/JuliaSatcomFramework/CesiumLink.jl/releases/download/viewer-1bccc19/viewer.tar.gz"
+    sha256 = "9577742b8c35ddb93633ba52939ad2839546e2b05b76d7c98c2ddb6a9ddc0a72"
+    url = "https://github.com/JuliaSatcomFramework/CesiumLink.jl/releases/download/viewer-3f52e8e/viewer.tar.gz"
