@@ -15,6 +15,15 @@ All notable changes to CesiumLink are in this file.
 - `declare_follow(...; label)` names the ridden thing in the camera line of the viewer
   ("Plane 3"). Without a label, the line shows the target as before (`sat[7]`).
 
+### Changed
+
+- The camera line and the readout of the viewer use plainer words. The camera line reads
+  `Following Plane 3`, `View: <label of the current stop>`, `Scene view` or `Free camera`, without
+  an icon, and counts `(n views)` only for a track of two or more stops. The buttons read
+  **Scene view** (was **Rejoin**) and **Stop following** (was **Get off**). A stop with no label
+  and no schedule reads `Unnamed view` (was `on arrival`). The readout reads
+  `Time step: 2026-01-01 12:00:00 UTC` (was `Keyframe: 2026-01-01 12:00:00Z`).
+
 ### Fixed
 
 - A float anchored to the screen stays above the timeline band at the bottom of the viewer, when

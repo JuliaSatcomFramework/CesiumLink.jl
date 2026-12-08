@@ -82,8 +82,8 @@ that arrives after the user drags the globe is ignored.
 
 `label` is what the **stop list** calls this stop — the viewer shows the track beside the scene, one
 row per stop. Give a short name that says where the camera goes. A stop with no label falls back to
-its schedule: `on arrival`, `after 8 s`, or the keyframe index as the wire carries it, which is one
-below the `at` you write here.
+its schedule: `after 8 s`, or the keyframe index as the wire carries it, which is one below the
+`at` you write here. A stop with neither reads `Unnamed view`.
 
 ```julia
 Viewpoint(; lon = 12.5, lat = 41.9, height = 2_000_000, at = 1, duration = 0, label = "Rome")

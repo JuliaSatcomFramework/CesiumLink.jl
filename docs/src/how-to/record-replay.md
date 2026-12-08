@@ -172,10 +172,10 @@ The scene below is a recording, played in this page. No Julia process is running
 
 The camera moves on its own: the recorded session declared a **camera track**, which replays
 like every other retained command. The camera-follow item at the bottom left reads
-**Camera: following the scene** while the tour has it.
+**View:** and the label of the current stop while the tour has it.
 
 Drag to turn the globe and the tour stops: input on the globe takes the camera and keeps it,
-so the item changes to **Camera: yours** and offers a **Rejoin** button. **Rejoin** gives the
+so the item changes to **Free camera** and offers a **Scene view** button. **Scene view** gives the
 camera back at the viewpoint that applies **now**, which is where the tour reached rather
 than where you left it.
 

@@ -89,8 +89,9 @@ declare_camera(server,
 Keep a label short. The panel has a maximum height, it scrolls, and it keeps the applied row in
 view.
 
-A stop with no label shows its schedule instead: `on arrival`, `after 5 s`, or `at keyframe N`. That
-`N` is the index the wire carries, which is one below the index you wrote.
+A stop with no label shows its schedule instead: `after 5 s` or `at keyframe N`. That `N` is the
+index the wire carries, which is one below the index you wrote. A stop with neither shows
+`Unnamed view`.
 
 Label a wall-paced tour. `after` counts from a declaration the reader never sees, and a timeless
 scene has no clock that shows the schedule.
@@ -100,7 +101,7 @@ Every row is a click target:
 - A click on a stop keyed `at` a keyframe moves the clock there, and the scene goes with it.
 - A click on a stop paced `after` wall seconds re-arms the stops after it.
 
-A click takes the camera back as **Rejoin** does, so a row works while the reader holds the globe.
+A click takes the camera back as **Scene view** does, so a row works while the reader holds the globe.
 It uses the fixed rejoin flight, not the viewpoint's own `duration`.
 
 ## Ride a moving thing
@@ -150,7 +151,7 @@ end
 
 No ride starts unless a scene writes this.
 
-Three things get off: `declare_follow(server)`, the home button, and the **Get off** button the
+Three things get off: `declare_follow(server)`, the home button, and the **Stop following** button the
 camera-follow indicator shows while a ride runs. All three leave the camera above the ground the
 thing was over, at the height it had when it got on, and looking straight down.
 

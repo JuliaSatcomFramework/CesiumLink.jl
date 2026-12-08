@@ -317,7 +317,7 @@ that applies now marked. A row reads the viewpoint's label, or the schedule that
 it when there is no label, and a row paced by wall seconds also reads the time left. The
 list is inside the camera-follow indicator, which opens on a click and is closed when the
 page opens. Every row is a click target: a click puts the tour at that stop and takes the
-camera back exactly as Rejoin does.
+camera back exactly as the **Scene view** button does.
 _Avoid_: itinerary, playlist, timeline (collides with the ruler).
 
 **Disposable**:

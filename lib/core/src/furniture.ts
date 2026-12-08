@@ -179,7 +179,7 @@ const rowText = (v: Stop): string => {
   if (v.label) return v.label;
   if (v.at !== undefined) return `at keyframe ${v.at}`;
   if (v.after !== undefined) return `after ${v.after} s`;
-  return "on arrival";
+  return "Unnamed view";
 };
 
 /**
@@ -256,15 +256,16 @@ export function cameraFollowView(
 ): CameraFollowView {
   const state = cameraFollowState(on, camera);
   const all = stopRows(on, camera);
-  const count = all.length === 0 ? "" : ` · ${all.length} stop${all.length === 1 ? "" : "s"}`;
+  // A tour of one view needs no count; a longer one says how many views it holds
+  const count = all.length < 2 ? "" : ` (${all.length} views)`;
   const riding = state === "riding" ? (camera.following!.label ?? camera.following!.target) : null;
-  const icon = riding ? "◎" : state === "server" ? "◉" : "○";
+  const current = all.find((r) => r.applied)?.text;
   const says = riding
-    ? `Camera: riding ${riding}`
-    : state === "server" ? "Camera: following the scene" : "Camera: yours";
+    ? `Following ${riding}`
+    : state === "server" ? (current ? `View: ${current}` : "Scene view") : "Free camera";
   return {
     state,
-    head: `${expanded ? "▾" : "▸"} ${icon} ${says}${count}`,
+    head: `${expanded ? "▾" : "▸"} ${says}${count}`,
     rows: expanded ? all : [],
     riding,
     canRejoin: state !== "hidden" && !camera.serverHolds && camera.viewpoint !== null,

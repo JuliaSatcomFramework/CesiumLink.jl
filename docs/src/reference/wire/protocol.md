@@ -577,7 +577,7 @@ window that establishes the new grid.
 
 The viewer shows the track as the **stop list**, one row per entry in declared order, with the row
 that applies now marked. A row reads its `label`, or falls back to its schedule — `at keyframe 19`,
-`after 8 s`, `on arrival`. A click on a row puts the tour at that stop and gives the camera to the
+`after 8 s`, or `Unnamed view` for an entry with neither. A click on a row puts the tour at that stop and gives the camera to the
 server, the way the indicator's way back does. It belongs to the
 `cameraFollow` furniture item, so a session that declares that item off gets neither the status line
 nor the list.
