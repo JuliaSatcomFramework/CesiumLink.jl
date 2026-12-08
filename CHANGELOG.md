@@ -2,6 +2,15 @@
 
 All notable changes to CesiumLink are in this file.
 
+## [Unreleased]
+
+### Added
+
+- `Nodes(...; align = :motion)` turns each marker so that its top points along the direction its
+  entity moves, as seen from the camera: a plane drawn nose up flies nose first from any
+  viewpoint. The direction is the one between the two keyframes the entity is blended between.
+  `align = :screen`, the default, draws markers upright as before. `NODE_ALIGNS` lists the values.
+
 ## [0.3.5] - 2026-10-30
 
 ### Changed

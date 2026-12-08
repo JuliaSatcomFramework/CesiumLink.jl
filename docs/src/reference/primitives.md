@@ -38,6 +38,7 @@ CesiumLink.Primitives.endpoint_count
 
 ```@docs
 CesiumLink.Primitives.MARKERS
+CesiumLink.Primitives.NODE_ALIGNS
 marker_image
 CesiumLink.Primitives.STYLES
 CesiumLink.Primitives.KnobValue

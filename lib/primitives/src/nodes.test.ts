@@ -13,6 +13,16 @@ class FakeCartesian3 {
   x = 0;
   y = 0;
   z = 0;
+  static readonly ZERO = "ZERO";
+  static magnitude(c: FakeCartesian3) {
+    return Math.hypot(c.x, c.y, c.z);
+  }
+  static divideByScalar(c: FakeCartesian3, s: number, out: FakeCartesian3) {
+    out.x = c.x / s;
+    out.y = c.y / s;
+    out.z = c.z / s;
+    return out;
+  }
 }
 
 class FakeCollection {
@@ -189,4 +199,48 @@ test("one colour per entity varies the text colour across the family", () => {
   });
   assert.deepEqual(first.fillColor, [10, 20, 30, 40]);
   assert.deepEqual(second.fillColor, [50, 60, 70, 80]);
+});
+
+/**
+ * The axis one entity's marker is turned to at the middle of a two-keyframe window, moving from
+ * `from` to `to`. Cesium clones the axis into the billboard; the fake does not, so it is copied out.
+ */
+function axisOf(from: number[], to: number[], align?: "motion"): unknown {
+  const added: FakeCollection[] = [];
+  const scene = {
+    primitives: { add: (p: FakeCollection) => (added.push(p), p), remove: () => true },
+  } as unknown as Scene;
+  const family = new NodeFamily("plane", C, scene, (kind, idx) => ({ kind, idx }), (p) => p,
+                                new Timeline());
+  const win: WindowInfo = { ...window(), count: 2, totalFrames: 2 };
+  family.onWindow({ kind: "plane", marker: SATELLITE, align,
+                    position: { data: Float64Array.from([...from, ...to]), shape: [2, 1, 3] } },
+                  win);
+  family.onFrame({ window: win, k: 0 }, { window: win, k: 1 }, 0.5);
+  const axis = added[0].items[0].alignedAxis as FakeCartesian3 | undefined;
+  return axis && { x: axis.x, y: axis.y, z: axis.z };
+}
+
+test("a marker aligned to motion points along the move between its keyframes", () => {
+  assert.deepEqual(axisOf([0, 0, 0], [3, 0, 0], "motion"), { x: 1, y: 0, z: 0 });
+  assert.deepEqual(axisOf([1, 1, 1], [1, 1, 5], "motion"), { x: 0, y: 0, z: 1 });
+  // An entity that does not move keeps the axis it had, here none: it stays upright.
+  assert.equal(axisOf([1, 1, 1], [1, 1, 1], "motion"), undefined);
+  // A family that does not ask for it is drawn upright.
+  assert.equal(axisOf([0, 0, 0], [3, 0, 0]), undefined);
+});
+
+test("a family that stops aligning to motion stands its markers upright again", () => {
+  const added: FakeCollection[] = [];
+  const scene = {
+    primitives: { add: (p: FakeCollection) => (added.push(p), p), remove: () => true },
+  } as unknown as Scene;
+  const family = new NodeFamily("plane", C, scene, (kind, idx) => ({ kind, idx }), (p) => p,
+                                new Timeline());
+  const win: WindowInfo = { ...window(), count: 2, totalFrames: 2 };
+  const position = { data: Float64Array.from([0, 0, 0, 3, 0, 0]), shape: [2, 1, 3] };
+  family.onWindow({ kind: "plane", marker: SATELLITE, align: "motion", position }, win);
+  family.onFrame({ window: win, k: 0 }, { window: win, k: 1 }, 0.5);
+  family.onWindow({ kind: "plane", marker: SATELLITE, position }, win);
+  assert.equal(added[0].items[0].alignedAxis, "ZERO");
 });

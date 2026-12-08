@@ -35,6 +35,19 @@
     @test r["color"]["shape"] == [4, 2, 4]
 end
 
+@testitem "a node family turns its markers along their motion on request" setup=[Wire] begin
+    using CesiumLink: Nodes, primitives_payload
+
+    pos = ones(Float32, 3, 2, 2)
+    p = first(lowered(primitives_payload(Nodes(:plane; position = pos, align = :motion))))["nodes"][1]
+    @test p["align"] == "motion"
+    # Upright is the default, and a family that keeps it sends the message it always sent.
+    q = first(lowered(primitives_payload(Nodes(:plane; position = pos))))["nodes"][1]
+    @test !haskey(q, "align")
+    @test Nodes(:plane; position = pos, align = "motion").align === :motion
+    @test_throws "plane.align is one of" Nodes(:plane; position = pos, align = :sideways)
+end
+
 @testitem "a node family draws a supplied image as readily as a stock glyph" setup=[Wire] begin
     using CesiumLink: Nodes, primitives_payload, marker_image
 
