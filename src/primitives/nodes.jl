@@ -128,7 +128,7 @@ label_texts(v) = collect(String, v)
 
 """
     Nodes(kind; position, color=nothing, size=nothing, marker=:disc, label=nothing,
-          show=nothing, scale_by_distance=nothing)
+          show=nothing, scale_by_distance=nothing, align=:screen)
 
 A family of points or stock sprites. `position` is ECEF metres, `3 × N` for a family that stands
 still through the window or `3 × N × count` for one whose positions are interpolated across it.
@@ -143,6 +143,13 @@ white leaves as you drew it. `label` is one string per entity, or a [`Label`](@r
 carries those strings and says how they are drawn. `scale_by_distance` is
 `(near_m, near_scale, far_m, far_scale)`, so markers stay legible close up and shrink when the whole
 scene is in view.
+
+`align` says which way is up for a marker. `:screen`, the default, draws it upright on the screen.
+`:motion` turns it so that its top points along the direction the entity moves, as it is seen from
+the camera: a plane drawn nose up flies nose first from any viewpoint. The direction is the one
+between the two keyframes the entity is blended between, so it needs a family whose positions vary
+across the window. An entity that does not move keeps the direction it last had, and one that has
+not moved yet is drawn upright.
 
 **`show` is a per-entity visibility mask** — zero hides an entity, any other value draws it, and an
 absent `show` draws the whole family. A `BitVector` of a predicate is the shape it is for. It is the
@@ -175,9 +182,12 @@ struct Nodes
     # A plain string array is the default style. A `Label` says what the strings look like.
     label::Union{Nothing,Vector{String},Label}
     scale_by_distance::Union{Nothing,NTuple{4,Float64}}
+    # Which way is up for a marker: upright on the screen, or along the motion of the entity
+    align::Symbol
     # An INNER constructor so the shape checks run for every call form: an exact-typed call would
     # otherwise reach the auto-generated one and put a malformed family on the wire.
-    function Nodes(kind, position, color, size, show, marker, label, scale_by_distance)
+    function Nodes(kind, position, color, size, show, marker, label, scale_by_distance,
+                   align = :screen)
         pos = convert(Array{Float32}, position)
         ndims(pos) in (2, 3) && Base.size(pos, 1) == 3 ||
             throw(ArgumentError("$kind.position is 3 × N or 3 × N × keyframes (got $(Base.size(pos)))"))
@@ -193,10 +203,21 @@ struct Nodes
             "size" => knob_frames(s, n, 1, "$kind.size"),
             "show" => knob_frames(v, n, 1, "$kind.show"))
         sbd = scale_by_distance === nothing ? nothing : NTuple{4,Float64}(scale_by_distance)
-        return new(String(kind), pos, c, s, v, mk, label isa Label ? label : texts, sbd)
+        al = Symbol(align)
+        al in NODE_ALIGNS ||
+            throw(ArgumentError("$kind.align is one of $NODE_ALIGNS (got $(repr(align)))"))
+        return new(String(kind), pos, c, s, v, mk, label isa Label ? label : texts, sbd, al)
     end
 end
 
 Nodes(kind; position, color = nothing, size = nothing, marker = :disc, label = nothing,
-      show = nothing, scale_by_distance = nothing) =
-    Nodes(kind, position, color, size, show, marker, label, scale_by_distance)
+      show = nothing, scale_by_distance = nothing, align = :screen) =
+    Nodes(kind, position, color, size, show, marker, label, scale_by_distance, align)
+
+"""
+    NODE_ALIGNS
+
+What `align` of a [`Nodes`](@ref) family takes: `:screen` (upright on the screen) or `:motion`
+(along the direction the entity moves).
+"""
+const NODE_ALIGNS = (:screen, :motion)

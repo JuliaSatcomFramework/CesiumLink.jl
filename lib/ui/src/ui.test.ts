@@ -439,6 +439,17 @@ test("a legend renders a colorbar from the declared stops and range", () => {
   assert.equal(v.sent.length, 0, "a passive widget never reports");
 });
 
+test("a horizontal legend runs its colorbar left to right under one line of title", () => {
+  const v = fakeViewer();
+  v.declare([{ kind: "legend", region: "top-left", title: "Backlog [Gbit]", min: 0, max: 12,
+               stops: [[0, "#440154"], [1, "#fde725"]], orientation: "horizontal" }]);
+  const bar = v.controls[0].el;
+  assert.match(bar.text(), /Backlog \[Gbit\]/);
+  assert.match(bar.text(), /12/);
+  const ramp = bar.children.find((c) => /linear-gradient/.test(c.style.cssText))!;
+  assert.match(ramp.style.cssText, /linear-gradient\(to right,#440154 0%,#fde725 100%\)/);
+});
+
 test("an interactive widget reports upward and keeps showing the declared value", () => {
   const v = fakeViewer();
   v.declare([TOGGLE,
@@ -1027,6 +1038,26 @@ test("the close button of an adjustable float outranks the drag strip under it",
 
   x.onclick!();
   assert.deepEqual(v.sent, [{ topic: "close", payload: { id: "pane" } }]);
+});
+
+test("a float on the screen stays clear of the band the Core keeps at the bottom", () => {
+  const v = fakeViewer();
+  // The Core states the band of the timeline on the container, as a custom property.
+  const style = v.ctx.container.style as unknown as { getPropertyValue(name: string): string };
+  style.getPropertyValue = (name) => (name === "--cl-bottom-inset" ? "34px" : "");
+  v.floating([{ ...PANE, anchor: { anchor: "screen", x: 10, y: 10_000 } }]);
+  const box = v.floats().get("pane")!;
+  box.offsetWidth = 200;
+  box.offsetHeight = 100;
+  v.render();
+  // 600 px of container, less the 34 px band, less the 100 px box.
+  assert.equal(box.style.top, "466px", "a declared position below the band is pulled above it");
+
+  const strip = dragStrip(box)!;
+  strip.onpointerdown!(pointerAt(0, 0));
+  strip.onpointermove!(pointerAt(0, 700));
+  strip.onpointerup!(pointerAt(0, 700));
+  assert.equal(box.style.top, "466px", "and a drag stops at the band too");
 });
 
 test("a moved float keeps where the user put it, whatever a later declaration says", () => {

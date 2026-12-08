@@ -51,6 +51,8 @@ export type AnchorResolver = (target: string) => AnchorPosition | null;
 export interface FollowAnchor {
   module: string;
   target: string;
+  /** What the camera line calls the ridden thing. Absent shows `target`. */
+  label?: string;
 }
 
 /**
@@ -632,7 +634,8 @@ export function createCameraAuthority(
       return appliedIndex;
     },
     get following() {
-      return following && { module: following.module, target: following.target };
+      return following && { module: following.module, target: following.target,
+                            ...(following.label ? { label: following.label } : {}) };
     },
     follow(request) {
       if (request) startFollow(request);

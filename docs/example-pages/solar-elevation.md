@@ -26,7 +26,7 @@ The scene below is a recording of that program, played in the browser.
 There is no clock. The camera still moves: a three-stop
 [camera track](../how-to/camera-tour.md) paced with `after`, because one keyframe gives no keyframe
 axis to key on. The stops come 8 s and 20 s after load, then the globe stands still. A wall-paced
-tour runs once, so reload the page to see it again. Drag the globe and the tour stops; **Rejoin**
+tour runs once, so reload the page to see it again. Drag the globe and the tour stops; **Scene view**
 gives the camera back.
 
 ## One file, one dependency

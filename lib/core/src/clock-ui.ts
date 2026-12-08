@@ -444,7 +444,7 @@ export function buildFurniture(
   // ruler off it drops into the ruler's place, so `layout()` writes both numbers.
   const readoutEl = document.createElement("button");
   readoutEl.type = "button";
-  readoutEl.title = "The keyframe the scene's values were computed for. Click to move the clock onto it.";
+  readoutEl.title = "The simulation time step the values on screen belong to. Click to move the clock to it.";
   readoutEl.style.cssText = CELL + PILL;
   // Docked above the readout: one item that says who is moving the camera, offers the way back, and
   // opens into the stops of the declared track (ADR-0017). One box, not two: the head line is the
@@ -470,16 +470,16 @@ export function buildFurniture(
     "border:1px solid #666;border-radius:3px;padding:0 6px;cursor:pointer";
   const rejoinEl = document.createElement("button");
   rejoinEl.type = "button";
-  rejoinEl.textContent = "Rejoin";
+  rejoinEl.textContent = "Scene view";
   rejoinEl.title = "Give the camera back to the scene and fly to the viewpoint that applies now.";
   rejoinEl.style.cssText = BTN;
   // The labelled way off a ride. The home button also gets off, because a flight clears the frame,
   // but that is a side effect of flying away and nothing on screen says so.
   const getOffEl = document.createElement("button");
   getOffEl.type = "button";
-  getOffEl.textContent = "Get off";
+  getOffEl.textContent = "Stop following";
   getOffEl.title =
-    "Stop riding, and look down on the ground below it from the height you started at.";
+    "Stop following, and look straight down from the current height.";
   getOffEl.style.cssText = BTN;
   headEl.append(toggleEl, rejoinEl, getOffEl);
   // The stops, in order, with the applied one marked and each one a click target. A wall-paced tour
@@ -763,8 +763,8 @@ export function buildFurniture(
   const setKeyframe = (at: KeyframeReadout | null) => {
     readout = at;
     readoutEl.textContent = at
-      ? `Keyframe: ${JulianDate.toIso8601(at.time, 0).replace("T", " ")}`
-      : "Keyframe: —";
+      ? `Time step: ${JulianDate.toIso8601(at.time, 0).replace("T", " ").replace("Z", " UTC")}`
+      : "Time step: –";
     readoutEl.disabled = at === null;
     readoutEl.style.cursor = at ? "pointer" : "default";
   };

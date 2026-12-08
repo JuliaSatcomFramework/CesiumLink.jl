@@ -135,7 +135,7 @@ export const basemapPickable = (entries: number): boolean => entries >= 2;
 export type CameraFollowState = "hidden" | "riding" | "server" | "viewer";
 
 /** What the item reads off the camera authority. `following` is absent where nothing can ride. */
-type CameraState = { serverHolds: boolean; viewpoint: unknown; following?: { target: string } | null };
+type CameraState = { serverHolds: boolean; viewpoint: unknown; following?: { target: string; label?: string } | null };
 
 /**
  * What the camera-follow item shows, from the declaration and the camera authority (ADR-0017).
@@ -179,7 +179,7 @@ const rowText = (v: Stop): string => {
   if (v.label) return v.label;
   if (v.at !== undefined) return `at keyframe ${v.at}`;
   if (v.after !== undefined) return `after ${v.after} s`;
-  return "on arrival";
+  return "Unnamed view";
 };
 
 /**
@@ -256,15 +256,16 @@ export function cameraFollowView(
 ): CameraFollowView {
   const state = cameraFollowState(on, camera);
   const all = stopRows(on, camera);
-  const count = all.length === 0 ? "" : ` · ${all.length} stop${all.length === 1 ? "" : "s"}`;
-  const riding = state === "riding" ? camera.following!.target : null;
-  const icon = riding ? "◎" : state === "server" ? "◉" : "○";
+  // A tour of one view needs no count; a longer one says how many views it holds
+  const count = all.length < 2 ? "" : ` (${all.length} views)`;
+  const riding = state === "riding" ? (camera.following!.label ?? camera.following!.target) : null;
+  const current = all.find((r) => r.applied)?.text;
   const says = riding
-    ? `Camera: riding ${riding}`
-    : state === "server" ? "Camera: following the scene" : "Camera: yours";
+    ? `Following ${riding}`
+    : state === "server" ? (current ? `View: ${current}` : "Scene view") : "Free camera";
   return {
     state,
-    head: `${expanded ? "▾" : "▸"} ${icon} ${says}${count}`,
+    head: `${expanded ? "▾" : "▸"} ${says}${count}`,
     rows: expanded ? all : [],
     riding,
     canRejoin: state !== "hidden" && !camera.serverHolds && camera.viewpoint !== null,

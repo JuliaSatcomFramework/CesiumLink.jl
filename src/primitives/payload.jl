@@ -93,9 +93,12 @@ end
 sent(; kw...) = NamedTuple(k => v for (k, v) in kw if v !== nothing)
 
 # `scale_by_distance` stays a tuple: the module reads four plain numbers there, not an encoded array.
+# `align` is sent only when it is not the default, so a family that does not use it is the same
+# message it has always been.
 lower(f::Nodes) = (; f.kind, position = f.position, marker = f.marker,
                    sent(; f.color, f.size, f.show, label = lower_label(f.label),
-                        scaleByDistance = f.scale_by_distance)...)
+                        scaleByDistance = f.scale_by_distance,
+                        align = f.align === :screen ? nothing : String(f.align))...)
 
 # A family that named no style sends the plain string array, which is what the module has always
 # read there. A family that named one sends an object: the texts under `text`, and the style beside

@@ -56,6 +56,8 @@ export interface NodeSpec {
   label?: string[] | LabelSpec;
   /** `[near_m, near_scale, far_m, far_scale]`: markers stay legible close up and shrink far out. */
   scaleByDistance?: number[];
+  /** Which way is up for a marker: upright on the screen (absent), or along the entity's motion. */
+  align?: "motion";
 }
 
 interface NodeWindow {
@@ -116,9 +118,13 @@ export class NodeFamily {
   private labels: LabelCollection | null = null;
   private readonly timeline: Timeline<NodeWindow>;
   private n = 0;
+  /** Whether the markers turn to the direction their entity moves (`align: "motion"`). */
+  private alignMotion = false;
   private built = "";
   private scale: NearFarScalar | undefined;
   private readonly scratch: Color;
+  /** The direction of motion of one entity, reused across the family as it is written. */
+  private readonly axis: Cartesian3;
 
   readonly kind: string;
   private readonly C: CesiumRuntime;
@@ -140,6 +146,7 @@ export class NodeFamily {
     this.pickId = pickId;
     this.assetUrl = assetUrl;
     this.scratch = new C.Color();
+    this.axis = new C.Cartesian3();
     this.timeline = timeline;
   }
 
@@ -167,6 +174,13 @@ export class NodeFamily {
       this.built = signature;
     }
     this.n = n;
+    // A family that stops turning its markers stands them upright again. A rebuilt collection
+    // already starts upright, so this only touches billboards that outlived the change.
+    const alignMotion = spec.align === "motion";
+    if (this.alignMotion && !alignMotion && this.billboards) {
+      for (let i = 0; i < n; i++) this.billboards.get(i).alignedAxis = this.C.Cartesian3.ZERO;
+    }
+    this.alignMotion = alignMotion;
     this.timeline.install(w, win);
   }
 
@@ -321,8 +335,21 @@ export class NodeFamily {
       p.z = at(pa, i, 2) * t + at(pb, i, 2) * alpha;
       // The setter clones into the billboard's own storage and only marks dirty on a real move, so a
       // static family costs a comparison per entity and no upload.
-      this.billboards.get(i).position = p;
+      const bb = this.billboards.get(i);
+      bb.position = p;
       if (this.labels) this.labels.get(i).position = p;
+      // The marker's top along the direction from one keyframe to the next. Cesium keeps the
+      // billboard's up along this axis as the camera sees it, so the heading reads right from any
+      // viewpoint. An entity that does not move keeps the axis it had: at the run's last frame
+      // `pb` is `pa`, and a turn back to upright there would be a jump.
+      if (this.alignMotion) {
+        const ax = this.axis;
+        ax.x = at(pb, i, 0) - at(pa, i, 0);
+        ax.y = at(pb, i, 1) - at(pa, i, 1);
+        ax.z = at(pb, i, 2) - at(pa, i, 2);
+        const len = this.C.Cartesian3.magnitude(ax);
+        if (len > 1e-3) bb.alignedAxis = this.C.Cartesian3.divideByScalar(ax, len, ax);
+      }
     }
   }
 
