@@ -173,13 +173,18 @@ end
             # Getting off is an explicit null, because the viewer reads the key's presence as the
             # statement. A dropped key would leave the camera riding.
             declare_follow(server)
-            (riding, ride(ws))
+            off = ride(ws)
+            # A label names the ride in the camera line, and travels only when it is given.
+            declare_follow(server, "sat[7]"; label = "Plane 3")
+            (riding, off, ride(ws))
         end
         @test got[1]["follow"] == Dict("module" => "primitives", "target" => "sat[7]",
                                        "range" => 400_000, "duration" => 3,
                                        "orientation" => Dict("pitch" => -30))
         @test !haskey(got[1], "track")
         @test got[2] == Dict("follow" => nothing)
+        @test got[3]["follow"] == Dict("module" => "primitives", "target" => "sat[7]",
+                                       "label" => "Plane 3")
 
         # The server retains one command per topic, so a retained ride would take the tour's place.
         # The track a scene declared is what a client connecting now is still replayed.
@@ -188,6 +193,7 @@ end
 
         # Naming nothing to ride while stating a seat is a clear that reads like an adjustment.
         @test_throws "takes nothing else" declare_follow(server; range = 400_000)
+        @test_throws "takes nothing else" declare_follow(server; label = "Plane 3")
     finally
         stop_server(server)
     end

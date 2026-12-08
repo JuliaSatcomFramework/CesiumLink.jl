@@ -135,7 +135,7 @@ export const basemapPickable = (entries: number): boolean => entries >= 2;
 export type CameraFollowState = "hidden" | "riding" | "server" | "viewer";
 
 /** What the item reads off the camera authority. `following` is absent where nothing can ride. */
-type CameraState = { serverHolds: boolean; viewpoint: unknown; following?: { target: string } | null };
+type CameraState = { serverHolds: boolean; viewpoint: unknown; following?: { target: string; label?: string } | null };
 
 /**
  * What the camera-follow item shows, from the declaration and the camera authority (ADR-0017).
@@ -257,7 +257,7 @@ export function cameraFollowView(
   const state = cameraFollowState(on, camera);
   const all = stopRows(on, camera);
   const count = all.length === 0 ? "" : ` · ${all.length} stop${all.length === 1 ? "" : "s"}`;
-  const riding = state === "riding" ? camera.following!.target : null;
+  const riding = state === "riding" ? (camera.following!.label ?? camera.following!.target) : null;
   const icon = riding ? "◎" : state === "server" ? "◉" : "○";
   const says = riding
     ? `Camera: riding ${riding}`

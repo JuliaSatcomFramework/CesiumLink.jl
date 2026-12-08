@@ -198,7 +198,7 @@ declare_camera(server::Server, viewpoints::Viewpoint...) =
     send_command(server, CORE_CAMERA..., (; track = NamedTuple[v.wire for v in viewpoints]))
 
 """
-    declare_follow(server::Server, target; range, heading, pitch, duration) -> Int
+    declare_follow(server::Server, target; range, heading, pitch, duration, label) -> Int
     declare_follow(server::Server) -> Int
 
 Put the camera on a moving thing, or take it off. Returns the number of clients it was queued for.
@@ -206,6 +206,8 @@ Put the camera on a moving thing, or take it off. Returns the number of clients 
 `target` names what to ride, and `range`, `heading` and `pitch` say how to sit on it, exactly as
 [`Viewpoint`](@ref) states them. The camera flies into that seat over `duration` seconds. A call
 that states no seat mounts the camera where it stands, and `duration` then has nowhere to fly to.
+`label` is what the camera line of the viewer calls the ridden thing ("Plane 3"); without it, the
+line shows `target`.
 
 This call states the frame and leaves the declared camera track alone, so one scene runs a tour
 **and** answers a click with a ride, and neither wipes the other. A drag detaches without
@@ -235,16 +237,17 @@ command and not in the listener's reply batch, which such a push voids (see [`pu
 See also [`Viewpoint`](@ref), [`declare_camera`](@ref).
 """
 function declare_follow(server::Server, target = nothing; range = nothing, heading = nothing,
-                        pitch = nothing, duration = nothing)
+                        pitch = nothing, duration = nothing, label = nothing)
     follow = if isnothing(target)
-        all(isnothing, (range, heading, pitch, duration)) ||
+        all(isnothing, (range, heading, pitch, duration, label)) ||
             throw(ArgumentError("`declare_follow(server)` gets the camera off the ride, so it " *
                                 "takes nothing else. State a seat with what to ride."))
         # An explicit null, and not an absent field: the viewer reads the key's presence as the
         # statement, so a dropped key would leave the camera riding whatever it rides.
         nothing
     else
-        f = (; anchor(target)..., stated((; range, duration))...)
+        f = (; anchor(target)..., stated((; range, duration))...,
+             (isnothing(label) ? (;) : (; label = String(label)))...)
         seat = stated((; heading, pitch))
         isempty(seat) ? f : (; f..., orientation = seat)
     end

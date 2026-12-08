@@ -12,6 +12,8 @@ All notable changes to CesiumLink are in this file.
   `align = :screen`, the default, draws markers upright as before. `NODE_ALIGNS` lists the values.
 - `Legend(...; orientation = :horizontal)` draws the colorbar left to right, with the title on one
   line above it, so several legends stack in one column of a `Group`. `:vertical` is the default.
+- `declare_follow(...; label)` names the ridden thing in the camera line of the viewer
+  ("Plane 3"). Without a label, the line shows the target as before (`sat[7]`).
 
 ## [0.3.5] - 2026-10-30
 
