@@ -10,6 +10,8 @@ All notable changes to CesiumLink are in this file.
   entity moves, as seen from the camera: a plane drawn nose up flies nose first from any
   viewpoint. The direction is the one between the two keyframes the entity is blended between.
   `align = :screen`, the default, draws markers upright as before. `NODE_ALIGNS` lists the values.
+- `Legend(...; orientation = :horizontal)` draws the colorbar left to right, with the title on one
+  line above it, so several legends stack in one column of a `Group`. `:vertical` is the default.
 
 ## [0.3.5] - 2026-10-30
 

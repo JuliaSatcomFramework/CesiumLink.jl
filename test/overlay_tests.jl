@@ -352,6 +352,14 @@ end
     @test Legend("t", 0, 12, [0.0 => "#440154", 1.0 => "#fde725"], :top_left).stops[2][1] == 1.0
 end
 
+@testitem "a legend is upright unless it says it is horizontal" begin
+    @test Legend("t", 0, 12, ["#000000", "#ffffff"]).orientation === :vertical
+    @test CesiumLink.payload(Legend("t", 0, 12, ["#000000", "#ffffff"];
+                                    orientation = :horizontal)).orientation == "horizontal"
+    @test_throws ":vertical or :horizontal" Legend("t", 0, 12, ["#000000", "#ffffff"];
+                                                   orientation = :diagonal)
+end
+
 @testitem "a control's payload names every field it declares" begin
     # Each control with the payload keys it must produce, in order. `Title` appears three times: it
     # declares two content fields and carries exactly one of them, plus the optional `id`.
@@ -359,6 +367,8 @@ end
              Legend("t", 0, 12, ["#000000", "#ffffff"]) => (:title, :min, :max, :stops),
              Legend("t", 0, 12, ["#000000", "#ffffff"]; id = :bar) =>
                                                             (:title, :min, :max, :stops, :id),
+             Legend("t", 0, 12, ["#000000", "#ffffff"]; orientation = :horizontal) =>
+                                                            (:title, :min, :max, :stops, :orientation),
              Select(:c, "C", :a, [:a => "A"])           => (:id, :label, :value, :options),
              Title("x")                                 => (:text,),
              Title("x"; id = :run)                      => (:text, :id),

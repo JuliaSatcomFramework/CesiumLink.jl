@@ -96,18 +96,28 @@ export function title(spec: WidgetSpec): Widget {
 }
 
 /**
- * A colorbar: the gradient of a colormap between two values, drawn bottom-to-top from stops the
- * server sampled out of the same colormap value that coloured the entities.
+ * A colorbar: the gradient of a colormap between two values, drawn bottom-to-top (or left-to-right
+ * with `orientation: "horizontal"`) from stops the server sampled out of the same colormap value
+ * that coloured the entities.
  */
 export function legend(spec: WidgetSpec): Widget {
   const stops = (Array.isArray(spec.stops) ? spec.stops : []) as [number, string][];
+  const ramp = stops.map(([f, c]) => `${str(c, "#000")} ${num(f) * 100}%`).join(",");
+  if (spec.orientation === "horizontal") {
+    const box = el("div", "display:flex;flex-direction:column;gap:3px;width:180px");
+    box.append(el("div", "font-size:11px", str(spec.title)));
+    box.append(el("div", `height:10px;border-radius:2px;background:linear-gradient(to right,${ramp})`));
+    const labels = el("div", "display:flex;justify-content:space-between;font-size:10px");
+    labels.append(el("div", "", fmt(num(spec.min))), el("div", "", fmt(num(spec.max))));
+    box.append(labels);
+    return { el: box };
+  }
   const wrap = el("div", "display:flex;flex-direction:column;align-items:center;" +
     "gap:4px;padding:6px 8px");
   wrap.append(el("div", "font-size:11px;max-width:92px;text-align:center", str(spec.title)));
   const row = el("div", "display:flex;align-items:stretch;gap:4px;height:110px");
   // A CSS gradient rather than a canvas: the stops are already fractions of the bar, and `to top`
   // puts fraction 0 at the bottom where the minimum label is.
-  const ramp = stops.map(([f, c]) => `${str(c, "#000")} ${num(f) * 100}%`).join(",");
   row.append(el("div", `width:12px;border-radius:2px;background:linear-gradient(to top,${ramp})`));
   const labels = el("div", "display:flex;flex-direction:column;justify-content:space-between;" +
     "font-size:10px");

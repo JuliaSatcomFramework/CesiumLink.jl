@@ -439,6 +439,17 @@ test("a legend renders a colorbar from the declared stops and range", () => {
   assert.equal(v.sent.length, 0, "a passive widget never reports");
 });
 
+test("a horizontal legend runs its colorbar left to right under one line of title", () => {
+  const v = fakeViewer();
+  v.declare([{ kind: "legend", region: "top-left", title: "Backlog [Gbit]", min: 0, max: 12,
+               stops: [[0, "#440154"], [1, "#fde725"]], orientation: "horizontal" }]);
+  const bar = v.controls[0].el;
+  assert.match(bar.text(), /Backlog \[Gbit\]/);
+  assert.match(bar.text(), /12/);
+  const ramp = bar.children.find((c) => /linear-gradient/.test(c.style.cssText))!;
+  assert.match(ramp.style.cssText, /linear-gradient\(to right,#440154 0%,#fde725 100%\)/);
+});
+
 test("an interactive widget reports upward and keeps showing the declared value", () => {
   const v = fakeViewer();
   v.declare([TOGGLE,

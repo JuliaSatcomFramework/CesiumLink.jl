@@ -170,11 +170,16 @@ payload(t::Title) = (; (t.frames === nothing ? (; text = t.text) :
     (; frames = Dict(string(to_wire_index(k)) => v for (k, v) in t.frames)))..., _id(t)...)
 
 """
-    Legend(title, min, max, cmap; region = :top_left, style = nothing, id = nothing)
+    Legend(title, min, max, cmap; region = :top_left, orientation = :vertical, style = nothing,
+           id = nothing)
 
 A colorbar: the gradient of the colormap `cmap` between the values `min` and `max`. Passing the same
 colormap value that coloured the entities is what keeps the bar from drifting from what is on
 screen — see [`CesiumLink.rgba`](@ref) for the accepted colormap forms.
+
+`orientation` is `:vertical` (the minimum at the bottom) or `:horizontal` (the minimum at the left,
+the title above the bar). Horizontal bars stack in a column of a [`Group`](@ref) and keep the title
+on one line.
 
 `id` names this box as an addressed box, so a [`CesiumLink.on_ui_pointer`](@ref) listener can act on
 it. Without one, this legend is decoration only.
@@ -185,9 +190,13 @@ struct Legend <: AbstractControl
     max::Float64
     stops::Vector{Tuple{Float64,String}}
     region::Symbol
+    orientation::Symbol
     style::Dict{String,String}
     id::Union{String,Nothing}
-    function Legend(title, min, max, stops, region; style = nothing, id = nothing)
+    function Legend(title, min, max, stops, region; orientation = :vertical, style = nothing,
+                    id = nothing)
+        orientation in (:vertical, :horizontal) ||
+            throw(ArgumentError("a legend's orientation is :vertical or :horizontal (got $(repr(orientation)))"))
         isempty(stops) && throw(ArgumentError("a legend needs at least one colour stop"))
         # The four-argument form takes a colormap and the five-argument form takes the stops it
         # lowers to, so the fourth argument means two things. Reject the colormap here: destructuring
@@ -199,15 +208,17 @@ struct Legend <: AbstractControl
         all(0 ≤ f ≤ 1 for (f, _) in st) ||
             throw(ArgumentError("legend stop fractions lie in [0, 1]"))
         return new(String(title), Float64(min), Float64(max), st, overlay_region(region),
-                   overlay_style(style), id === nothing ? nothing : String(id))
+                   orientation, overlay_style(style), id === nothing ? nothing : String(id))
     end
 end
 
-Legend(title, min, max, cmap; region = :top_left, style = nothing, id = nothing) =
-    Legend(title, min, max, legend_stops(cmap), region; style, id)
+Legend(title, min, max, cmap; region = :top_left, orientation = :vertical, style = nothing,
+       id = nothing) =
+    Legend(title, min, max, legend_stops(cmap), region; orientation, style, id)
 
 kind(::Legend) = "legend"
-payload(l::Legend) = (; l.title, l.min, l.max, l.stops, _id(l)...)
+payload(l::Legend) = (; l.title, l.min, l.max, l.stops,
+                      (l.orientation === :horizontal ? (; orientation = "horizontal") : (;))..., _id(l)...)
 
 """
     Toggle(id, label, value; region = :bottom_right, style = nothing)
