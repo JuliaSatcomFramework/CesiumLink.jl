@@ -357,8 +357,7 @@ export function createFloats(deps: FloatDeps): Floats {
       moved = true;
       // The same clamp the renderer uses, so where the drag puts the box is where it stays.
       const to = place({ x: at.x + m.clientX - from.x, y: at.y + m.clientY - from.y },
-                       { w: box.offsetWidth, h: box.offsetHeight },
-                       { w: deps.container.clientWidth, h: deps.container.clientHeight }, false);
+                       { w: box.offsetWidth, h: box.offsetHeight }, room(false), false);
       one.anchor = { anchor: "screen", x: to.left, y: to.top };
       box.style.left = `${to.left}px`;
       box.style.top = `${to.top}px`;
@@ -405,6 +404,15 @@ export function createFloats(deps: FloatDeps): Floats {
     live.delete(id);
   };
 
+  // The room a box anchored to the screen has: the container less the band of the timeline at the
+  // bottom, which the Core states as `--cl-bottom-inset` in the inline style of the container. The
+  // inline style is read, not the computed one: it is where the Core puts the value.
+  const room = (beside: boolean) => {
+    const inset = beside ? 0 :
+      parseFloat(deps.container.style?.getPropertyValue?.("--cl-bottom-inset") ?? "") || 0;
+    return { w: deps.container.clientWidth, h: Math.max(0, deps.container.clientHeight - inset) };
+  };
+
   const reposition = () => {
     for (const one of live.values()) {
       const at = one.anchor && deps.screenOf(one.anchor);
@@ -419,8 +427,7 @@ export function createFloats(deps: FloatDeps): Floats {
       // A screen anchor is where the box's top-left goes, exactly. An entity or a point on the
       // globe names a thing to sit beside, so the box keeps its gap and its flip near an edge.
       const beside = one.anchor?.anchor !== "screen";
-      const p = place(at, { w: one.box.offsetWidth, h: one.box.offsetHeight },
-                      { w: deps.container.clientWidth, h: deps.container.clientHeight }, beside);
+      const p = place(at, { w: one.box.offsetWidth, h: one.box.offsetHeight }, room(beside), beside);
       one.box.style.left = `${p.left}px`;
       one.box.style.top = `${p.top}px`;
     }

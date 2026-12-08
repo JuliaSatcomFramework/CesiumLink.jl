@@ -15,6 +15,12 @@ All notable changes to CesiumLink are in this file.
 - `declare_follow(...; label)` names the ridden thing in the camera line of the viewer
   ("Plane 3"). Without a label, the line shows the target as before (`sat[7]`).
 
+### Fixed
+
+- A float anchored to the screen stays above the timeline band at the bottom of the viewer, when
+  it is declared and when the user drags it. The Core states the height of the band on the
+  container as the CSS property `--cl-bottom-inset`.
+
 ## [0.3.5] - 2026-10-30
 
 ### Changed

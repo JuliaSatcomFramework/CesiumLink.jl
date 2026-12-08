@@ -107,6 +107,9 @@ export function createOverlay(container: HTMLElement): Overlay {
   const regions = new Map<OverlayRegion, HTMLElement>();
   const declared = new Map<OverlayRegion, Record<string, string>>();
   let bottomInset = DEFAULT_BOTTOM_INSET;
+  // The inset is also a CSS custom property of the container, so the floats of `ui` can keep a box
+  // anchored to the screen clear of the same band.
+  container.style.setProperty("--cl-bottom-inset", `${bottomInset}px`);
   // The one credit line, held so a switch rewrites it rather than adding a second.
   let creditEl: HTMLElement | null = null;
 
@@ -168,6 +171,7 @@ export function createOverlay(container: HTMLElement): Overlay {
     },
     setBottomInset(px) {
       bottomInset = px;
+      container.style.setProperty("--cl-bottom-inset", `${px}px`);
       const host = regions.get("bottom-right");
       if (host) dress(host, "bottom-right");
     },

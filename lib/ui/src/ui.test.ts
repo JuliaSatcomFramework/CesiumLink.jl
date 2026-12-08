@@ -1040,6 +1040,26 @@ test("the close button of an adjustable float outranks the drag strip under it",
   assert.deepEqual(v.sent, [{ topic: "close", payload: { id: "pane" } }]);
 });
 
+test("a float on the screen stays clear of the band the Core keeps at the bottom", () => {
+  const v = fakeViewer();
+  // The Core states the band of the timeline on the container, as a custom property.
+  const style = v.ctx.container.style as unknown as { getPropertyValue(name: string): string };
+  style.getPropertyValue = (name) => (name === "--cl-bottom-inset" ? "34px" : "");
+  v.floating([{ ...PANE, anchor: { anchor: "screen", x: 10, y: 10_000 } }]);
+  const box = v.floats().get("pane")!;
+  box.offsetWidth = 200;
+  box.offsetHeight = 100;
+  v.render();
+  // 600 px of container, less the 34 px band, less the 100 px box.
+  assert.equal(box.style.top, "466px", "a declared position below the band is pulled above it");
+
+  const strip = dragStrip(box)!;
+  strip.onpointerdown!(pointerAt(0, 0));
+  strip.onpointermove!(pointerAt(0, 700));
+  strip.onpointerup!(pointerAt(0, 700));
+  assert.equal(box.style.top, "466px", "and a drag stops at the band too");
+});
+
 test("a moved float keeps where the user put it, whatever a later declaration says", () => {
   const v = fakeViewer();
   v.floating([PANE]);
